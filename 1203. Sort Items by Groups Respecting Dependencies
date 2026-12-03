@@ -1,0 +1,91 @@
+
+class Solution:
+    def sortItems(self, n, m, group,
+                  beforeItems):
+
+        # Assign a unique group to every ungrouped item
+        for i in range(n):
+            if group[i] == -1:
+                group[i] = m
+                m += 1
+
+        # Store items belonging to each group
+        groupItems = [[] for _ in range(m)]
+
+        for i in range(n):
+            groupItems[group[i]].append(i)
+
+        # Build two graphs
+        groupGraph = [set() for _ in range(m)]
+        groupIndegree = [0] * m
+
+        itemGraph = [[] for _ in range(n)]
+        itemIndegree = [0] * n
+
+        for i in range(n):
+            for j in beforeItems[i]:
+
+                if group[i] == group[j]:
+                    # Dependency within the same group
+                    itemGraph[j].append(i)
+                    itemIndegree[i] += 1
+
+                else:
+                    # Dependency between different groups
+                    g1 = group[j]
+                    g2 = group[i]
+
+                    if g2 not in groupGraph[g1]:
+                        groupGraph[g1].add(g2)
+                        groupIndegree[g2] += 1
+
+        # Topological sort using Kahn's algorithm
+        def topoSort(graph, indegree, nodes):
+            queue = deque(
+                node for node in nodes if indegree[node] == 0
+            )
+
+            order = []
+
+            while queue:
+                node = queue.popleft()
+                order.append(node)
+
+                for nei in graph[node]:
+                    indegree[nei] -= 1
+
+                    if indegree[nei] == 0:
+                        queue.append(nei)
+
+            return order
+
+        # First: Sort groups
+        groupOrder = topoSort(
+            groupGraph,
+            groupIndegree,
+            range(m)
+        )
+
+        if len(groupOrder) != m:
+            return []
+
+        # Second: Sort items within each group
+        ans = []
+
+        for g in groupOrder:
+            items = groupItems[g]
+
+            itemOrder = topoSort(
+                itemGraph,
+                itemIndegree,
+                items
+            )
+
+            if len(itemOrder) != len(items):
+                return []
+
+            ans.extend(itemOrder)
+
+        return ans
+
+        
