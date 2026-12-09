@@ -1,0 +1,29 @@
+class Solution:
+    def matchReplacement(self, s, sub, mappings):
+        allowed = defaultdict(set)
+
+        # Store allowed replacements
+        for old, new in mappings:
+            allowed[old].add(new)
+
+        n = len(s)
+        m = len(sub)
+
+        # Check every possible substring of length m
+        for i in range(n - m + 1):
+            match = True
+
+            for j in range(m):
+                original = sub[j]
+                target = s[i + j]
+
+                if original != target and target not in allowed[original]:
+                    match = False
+                    break
+
+            if match:
+                return True
+
+        return False
+
+        
