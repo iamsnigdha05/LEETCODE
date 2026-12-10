@@ -1,0 +1,17 @@
+class Solution:
+    def arrayChange(self, nums, operations):
+        # Store each number's index
+        positions = {num: i for i, num in enumerate(nums)}
+
+        # Apply replacement operations
+        for old, new in operations:
+            index = positions[old]
+
+            nums[index] = new
+
+            # Update the position dictionary
+            positions[new] = index
+
+        return nums
+
+        
