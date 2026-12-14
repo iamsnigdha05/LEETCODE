@@ -1,0 +1,30 @@
+class Solution:
+    def countPyramids(self, grid):
+        m, n = len(grid), len(grid[0])
+
+        def count_one_direction(land):
+            dp = [row[:] for row in land]
+            count = 0
+
+            for r in range(m - 2, -1, -1):
+                for c in range(1, n - 1):
+                    if dp[r][c] == 1:
+                        dp[r][c] = 1 + min(
+                            dp[r + 1][c - 1],
+                            dp[r + 1][c],
+                            dp[r + 1][c + 1]
+                        )
+
+                        count += dp[r][c] - 1
+
+            return count
+
+        # Normal pyramids
+        normal = count_one_direction(grid)
+
+        # Inverse pyramids: reverse the row order
+        inverse = count_one_direction(grid[::-1])
+
+        return normal + inverse
+
+        
