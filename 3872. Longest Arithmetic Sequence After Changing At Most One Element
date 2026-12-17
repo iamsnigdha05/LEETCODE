@@ -1,0 +1,52 @@
+class Solution:
+    def longestArithmetic(self, nums):
+        n = len(nums)
+
+        # Difference between consecutive elements
+        diff = [0] * n
+        for i in range(1, n):
+            diff[i] = nums[i] - nums[i - 1]
+
+        # left[i]: longest arithmetic subarray ending at i
+        # right[i]: longest arithmetic subarray starting at i
+        left = [2] * n
+        right = [2] * n
+
+        left[0] = 1
+        right[n - 1] = 1
+
+        for i in range(2, n):
+            if diff[i] == diff[i - 1]:
+                left[i] = left[i - 1] + 1
+
+        for i in range(n - 3, -1, -1):
+            if diff[i + 1] == diff[i + 2]:
+                right[i] = right[i + 1] + 1
+
+        # Replace the first or last element to extend a run
+        ans = max(left[n - 2], right[1]) + 1
+
+        for i in range(1, n - 1):
+
+            # Extend the left or right arithmetic subarray
+            ans = max(ans, left[i - 1] + 1)
+            ans = max(ans, right[i + 1] + 1)
+
+            # Try connecting both sides through nums[i]
+            gap = nums[i + 1] - nums[i - 1]
+
+            if gap % 2 == 0:
+                d = gap // 2
+                length = 3
+
+                # Extend the left side if its difference matches
+                if i > 1 and diff[i - 1] == d:
+                    length += left[i - 1] - 1
+
+                # Extend the right side if its difference matches
+                if i < n - 2 and diff[i + 2] == d:
+                    length += right[i + 1] - 1
+
+                ans = max(ans, length)
+
+        return ans
