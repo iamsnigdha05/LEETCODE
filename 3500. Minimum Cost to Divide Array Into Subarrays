@@ -1,0 +1,33 @@
+class Solution:
+    def minimumCost(self, nums, cost, k):
+        n = len(nums)
+
+        prefix_nums = [0] * (n + 1)
+        prefix_cost = [0] * (n + 1)
+
+        for i in range(n):
+            prefix_nums[i + 1] = prefix_nums[i] + nums[i]
+            prefix_cost[i + 1] = prefix_cost[i] + cost[i]
+
+        # dp[i] = minimum cost to divide nums[i:]
+        dp = [float('inf')] * (n + 1)
+        dp[n] = 0
+
+        for i in range(n - 1, -1, -1):
+            for j in range(i, n):
+
+                segment_cost = (
+                    prefix_nums[j + 1] *
+                    (prefix_cost[j + 1] - prefix_cost[i])
+                )
+
+                k_cost = k * (prefix_cost[n] - prefix_cost[i])
+
+                dp[i] = min(
+                    dp[i],
+                    segment_cost + k_cost + dp[j + 1]
+                )
+
+        return dp[0]
+
+        
