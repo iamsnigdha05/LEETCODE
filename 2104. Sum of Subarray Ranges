@@ -1,0 +1,57 @@
+
+class Solution:
+    def subArrayRanges(self, nums):
+
+        def calculate_max():
+            stack = []
+            total = 0
+            n = len(nums)
+
+            for i in range(n + 1):
+                while stack and (
+                    i == n or nums[stack[-1]] < nums[i]
+                ):
+                    mid = stack.pop()
+
+                    left = stack[-1] if stack else -1
+                    right = i
+
+                    total += (
+                        nums[mid] *
+                        (mid - left) *
+                        (right - mid)
+                    )
+
+                if i < n:
+                    stack.append(i)
+
+            return total
+
+        def calculate_min():
+            stack = []
+            total = 0
+            n = len(nums)
+
+            for i in range(n + 1):
+                while stack and (
+                    i == n or nums[stack[-1]] > nums[i]
+                ):
+                    mid = stack.pop()
+
+                    left = stack[-1] if stack else -1
+                    right = i
+
+                    total += (
+                        nums[mid] *
+                        (mid - left) *
+                        (right - mid)
+                    )
+
+                if i < n:
+                    stack.append(i)
+
+            return total
+
+        return calculate_max() - calculate_min()
+
+        
