@@ -1,0 +1,10 @@
+
+class Solution:
+    def minDeletion(self, s, k) :
+        freq = sorted(Counter(s).values())
+
+        remove_count = max(0, len(freq) - k)
+
+        return sum(freq[:remove_count])
+
+        
