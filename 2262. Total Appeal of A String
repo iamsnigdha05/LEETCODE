@@ -1,0 +1,19 @@
+
+class Solution:
+    def appealSum(self, s):
+        last_seen = [-1] * 26
+
+        curr = 0
+        ans = 0
+
+        for i, ch in enumerate(s):
+            idx = ord(ch) - ord('a')
+
+            curr += i - last_seen[idx]
+            ans += curr
+
+            last_seen[idx] = i
+
+        return ans
+
+        
