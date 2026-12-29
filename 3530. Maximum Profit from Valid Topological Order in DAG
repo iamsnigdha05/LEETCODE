@@ -1,0 +1,36 @@
+class Solution:
+    def maxProfit(self, n, edges, score):
+        # Build prerequisite bitmasks
+        pre = [0] * n
+
+        for u, v in edges:
+            pre[v] |= (1 << u)
+
+        size = 1 << n
+
+        # dp[mask] = maximum profit for this processed subset
+        dp = [-1] * size
+        dp[0] = 0
+
+        for mask in range(size):
+            if dp[mask] == -1:
+                continue
+
+            position = mask.bit_count() + 1
+
+            for v in range(n):
+                bit = 1 << v
+
+                # Skip already processed nodes
+                if mask & bit:
+                    continue
+
+                # Check whether all prerequisites are processed
+                if (mask & pre[v]) == pre[v]:
+                    new_mask = mask | bit
+
+                    profit = dp[mask] + score[v] * position
+
+                    dp[new_mask] = max(dp[new_mask], profit)
+
+        return dp[size - 1]
